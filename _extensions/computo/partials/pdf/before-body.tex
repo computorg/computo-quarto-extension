@@ -70,6 +70,11 @@ $endif$
 
   Date published: $date$ \quad Last modified: $date-modified$
   $if(published)$
+  $if(citation.volume)$
+
+  \smallskip
+  \textit{Computo}, Volume $citation.volume$$if(citation.issue)$, Article $citation.issue$$endif$
+  $endif$
   $if(citation.doi)$
 
   \smallskip

@@ -75,6 +75,16 @@ $endif$
   $-- citation and the metadata); show it on published articles only, since
   $-- submitted ones carry a placeholder.
   $if(published)$
+  $-- Volume (one per year) and article number within the volume, set in
+  $-- citation.volume and citation.issue, as indexing services require.
+  $if(citation.volume)$
+  <div>
+    <div class="quarto-title-meta-heading">Published in</div>
+    <div class="quarto-title-meta-contents">
+      <p class="volume"><em>Computo</em>, Volume $citation.volume$$if(citation.issue)$, Article $citation.issue$$endif$</p>
+    </div>
+  </div>
+  $endif$
   $if(doi)$
   <div>
     <div class="quarto-title-meta-heading">$labels.doi$</div>

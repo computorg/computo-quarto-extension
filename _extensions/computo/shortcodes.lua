@@ -10,16 +10,26 @@ local MONTH_NAMES = {
   "July", "August", "September", "October", "November", "December",
 }
 
--- Render a date string as "Month Year" when it can be parsed as an ISO
--- (YYYY-MM-DD or YYYY-MM) date, falling back to the bare year, then to the
--- raw string if no year can be found.
+-- Render a date string as "Month Year". Quarto hands filters the date already
+-- formatted with `date-format` ("September 3, 2026" with the extension's
+-- `long`), so an English month name is looked for as well as an ISO date
+-- (YYYY-MM-DD or YYYY-MM); falls back to the bare year, then to the raw string.
 local function month_year(date_str)
   if not date_str or date_str == "" then return "" end
   local y, m = date_str:match("^(%d%d%d%d)%-(%d%d)")
   if y and m then
     return MONTH_NAMES[tonumber(m)] .. " " .. y
   end
-  return date_str:match("%d%d%d%d") or date_str
+  local year = date_str:match("%d%d%d%d")
+  if year then
+    for _, month in ipairs(MONTH_NAMES) do
+      if date_str:find(month, 1, true) then
+        return month .. " " .. year
+      end
+    end
+    return year
+  end
+  return date_str
 end
 
 -- Build the "Author1, Author2 and Author3" string used in citations.
@@ -108,9 +118,19 @@ return {
     local container = meta.citation and meta.citation["container-title"]
       and pandoc.utils.stringify(meta.citation["container-title"]) or ""
     local doi = meta.citation and meta.citation.doi and pandoc.utils.stringify(meta.citation.doi) or nil
+    -- Volume (one per year) and article number, for published papers only
+    local volume = status == "published" and meta.citation and meta.citation.volume
+      and pandoc.utils.stringify(meta.citation.volume) or ""
+    local issue = status == "published" and meta.citation and meta.citation.issue
+      and pandoc.utils.stringify(meta.citation.issue) or ""
 
     local text = author_names(meta) .. " (" .. date_part .. "). " .. title .. "."
-    if container ~= "" then text = text .. " " .. container .. "." end
+    if container ~= "" then
+      if volume ~= "" then
+        container = container .. ", " .. volume .. (issue ~= "" and "(" .. issue .. ")" or "")
+      end
+      text = text .. " " .. container .. "."
+    end
 
     local inlines = {pandoc.Str(text)}
     if doi then

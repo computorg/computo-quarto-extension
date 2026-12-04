@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.2.0
+
+### New Features
+
+- **Volume and article number**: Computo now numbers its articles, as indexing services such as zbMATH Open require: one volume per year (2022 is Volume 1) and an article number within the volume, in order of publication. They are set in the `citation` block of `_quarto.yml`:
+
+  ```yaml
+  citation:
+    volume: 5
+    issue: 3
+  ```
+
+  A published article shows "*Computo*, Volume 5, Article 3" in the HTML title block (under "Published in") and on the PDF title page. Quarto then also cites it as "*Computo* 5 (3)", fills the Google Scholar `citation_volume` and `citation_issue` tags, and adds `volume` and `number` to the BibTeX entry. The `cite-as` shortcode gives "*Computo*, 5(3)". Without `volume`, nothing changes.
+
+### Bug Fixes
+
+- **No month in `cite-as`**: the shortcode is meant to cite a published article with the month and year of publication ("September 2026"), but showed the year only, as Quarto hands filters the date already formatted ("September 3, 2026") rather than as an ISO date. Both forms are now read.
+
 ## v1.1.1
 
 ### Bug Fixes
